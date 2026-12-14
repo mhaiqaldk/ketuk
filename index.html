@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ketuk · tap a beat</title>
+  <meta name="description" content="A tiny groovebox: tap pads to build a loop, pick a mood, share it as a link." />
+  <meta name="theme-color" content="#1b1916" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500;700&family=Chivo:wght@400;600&family=Unbounded:wght@800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="device" aria-label="Ketuk groovebox">
+    <span class="screw tl"></span><span class="screw tr"></span>
+    <span class="screw bl"></span><span class="screw br"></span>
+
+    <header class="top">
+      <div class="brand">
+        <h1>Ketuk</h1>
+        <p>Tap pads to build a loop. Any pad sounds good.</p>
+      </div>
+      <div class="display" role="status" aria-live="off">
+        <span id="lcd-chord">C</span>
+        <span id="lcd-mood">FOCUS</span>
+        <span><b id="lcd-bpm">110</b> BPM</span>
+      </div>
+    </header>
+
+    <div class="grid" id="grid" role="group" aria-label="Loop pads: rows are sounds, columns are steps"></div>
+
+    <section class="controls" aria-label="Controls">
+      <button class="play" id="play" type="button" aria-pressed="false">
+        <span class="icon" aria-hidden="true"></span><span class="txt">Play</span>
+      </button>
+
+      <div class="moods" role="radiogroup" aria-label="Mood">
+        <button type="button" role="radio" data-mood="calm">Calm</button>
+        <button type="button" role="radio" data-mood="focus">Focus</button>
+        <button type="button" role="radio" data-mood="energetic">Energetic</button>
+      </div>
+
+      <label class="tempo">
+        <span>Tempo</span>
+        <input id="tempo" type="range" min="60" max="140" step="1" value="110" />
+      </label>
+
+      <div class="actions">
+        <button type="button" id="surprise">Surprise me</button>
+        <button type="button" id="clear">Clear</button>
+        <button type="button" id="share">Share</button>
+      </div>
+    </section>
+
+    <div class="grille" aria-hidden="true"></div>
+  </main>
+
+  <p class="foot">Rules from my thesis, <a href="https://adaptive-midi-home.vercel.app">Adaptive MIDI</a>. Sound only starts after your first tap. On iPhone, turn off silent mode if you hear nothing.</p>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
