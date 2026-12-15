@@ -86,14 +86,21 @@ requestAnimationFrame(frame);
 // iPhone: let Web Audio play even when the ring/silent switch is on (Safari 17+).
 if (navigator.audioSession) navigator.audioSession.type = "playback";
 
+let starting = false; // the first Play waits a moment for audio to wake up; ignore taps until then
 playBtn.addEventListener("click", async () => {
+  if (starting) return;
   if (engine.playing) {
     engine.stop();
     pending.length = 0;
     showStep(-1);
     $("#lcd-chord").textContent = "C"; // the next Play starts from the first chord
   } else {
-    await engine.start();
+    starting = true;
+    try {
+      await engine.start();
+    } finally {
+      starting = false;
+    }
   }
   playBtn.classList.toggle("on", engine.playing);
   playBtn.setAttribute("aria-pressed", engine.playing);
@@ -169,7 +176,8 @@ $("#linkbox button").addEventListener("click", () => ($("#linkbox").hidden = tru
 // Someone pastes a different loop link into this tab.
 addEventListener("hashchange", () => {
   const next = decode(location.hash);
-  if (next) Object.assign(state, next), render();
+  if (next) Object.assign(state, next);
+  render(); // a broken link is replaced by the loop that is actually playing, so Share copies a good one
 });
 
 let toastTimer;

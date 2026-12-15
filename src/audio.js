@@ -1,6 +1,6 @@
 // Web Audio engine: synthesized sounds plus a look-ahead scheduler.
 // Nothing here runs until start() is called from a tap (browsers require that).
-import { ROWS, STEPS, CHORDS, MOODS, melodyNote } from "./pattern.js";
+import { ROWS, STEPS, CHORDS, MOODS, MIN_BPM, melodyNote } from "./pattern.js";
 
 const LOOKAHEAD_MS = 25; // how often the scheduler wakes up
 const AHEAD_S = 0.1; // how far ahead it books notes
@@ -13,6 +13,7 @@ export function createEngine({ getState, onStep }) {
   // Stop fades and unplugs the loop bus, which silences notes already booked ahead
   // (like the chord that lasts a whole bar), so Stop is instant and Play never overlaps.
   let out, bus;
+  let lastChord; // the chord pad that is sounding, faded out when the next one starts
   let nextTime = 0;
   let step = 0;
   let bar = 0;
@@ -85,17 +86,26 @@ export function createEngine({ getState, onStep }) {
     o.stop(t + 0.5);
   }
 
-  // Soft pad for the whole bar plus a round bass note on beat 1.
+  // Soft pad that holds until the next chord starts (so a tempo change mid-bar
+  // never leaves two chords or a gap), plus a round bass note on beat 1.
   function chord(t, barLen, c) {
+    if (lastChord) {
+      const prev = lastChord.gain;
+      prev.cancelScheduledValues(t - 0.15);
+      prev.setValueAtTime(0.06, t - 0.15);
+      prev.exponentialRampToValueAtTime(0.0001, t + 0.02);
+    }
+    const longest = (60 / MIN_BPM) * 4 + 0.3; // oscillators stop by themselves after the slowest bar
     const f = ctx.createBiquadFilter();
     f.type = "lowpass";
     f.frequency.value = 900;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.06, t + 0.25);
-    g.gain.setValueAtTime(0.06, t + barLen - 0.2);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + barLen);
+    g.gain.setValueAtTime(0.06, t + longest - 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + longest);
     f.connect(g).connect(out);
+    lastChord = g;
     for (const n of c.notes) {
       for (const detune of [-6, 6]) {
         const o = ctx.createOscillator();
@@ -104,7 +114,7 @@ export function createEngine({ getState, onStep }) {
         o.detune.value = detune;
         o.connect(f);
         o.start(t);
-        o.stop(t + barLen + 0.05);
+        o.stop(t + longest + 0.05);
       }
     }
     const b = ctx.createOscillator();
@@ -139,12 +149,19 @@ export function createEngine({ getState, onStep }) {
   }
 
   function tick() {
+    // If the page stalled (phone busy or in the background), skip the steps whose time
+    // has passed instead of playing them all at once.
+    while (nextTime < ctx.currentTime - 0.02) advance();
     while (nextTime < ctx.currentTime + AHEAD_S) {
       scheduleStep(step, nextTime);
-      nextTime += 60 / getState().bpm / 4;
-      step = (step + 1) % STEPS;
-      if (step === 0) bar++;
+      advance();
     }
+  }
+
+  function advance() {
+    nextTime += 60 / getState().bpm / 4;
+    step = (step + 1) % STEPS;
+    if (step === 0) bar++;
   }
 
   return {
@@ -165,6 +182,7 @@ export function createEngine({ getState, onStep }) {
       if (timer) return;
       bus = ctx.createGain();
       bus.connect(master);
+      lastChord = null;
       step = 0;
       bar = 0;
       nextTime = ctx.currentTime + 0.06;
