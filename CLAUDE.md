@@ -31,3 +31,6 @@ Report what was and wasn't checked.
 6. Copy the URL into a fresh tab: the same pads, mood and tempo load. A broken hash (`#v1-garbage`) loads the starter loop.
 7. The browser pane can't play sound. Real sound, the iPhone silent switch and the share sheet need Haiqal's phone: see the phone checklist in README.
 8. After deploying, open the live site on a phone.
+
+## Security
+No API keys, database, logins or server. Nothing secret exists, so nothing can leak to the browser. The only outside input is the share link: `decode()` accepts only the strict `v1-` pattern, and the page writes text with `textContent`, never `innerHTML`. If a paid API or key is ever added, run the `security-check` skill first.
