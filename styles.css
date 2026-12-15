@@ -263,3 +263,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
   *, *::before, *::after { transition: none !important; }
   .pad:active, .controls button:active { transform: none; }
 }
+
+/* last-resort share: the link shown for copying by hand */
+.linkbox {
+  position: fixed; left: 50%; bottom: 20px; z-index: 6;
+  width: min(420px, calc(100vw - 24px));
+  display: grid; gap: 8px; padding: 14px;
+  transform: translateX(-50%);
+  border-radius: 14px;
+  background: var(--lcd); color: var(--lcd-text);
+  font: 700 12px/1.35 var(--mono);
+  box-shadow: 0 14px 40px rgba(0,0,0,.6);
+}
+.linkbox[hidden] { display: none; }
+.linkbox input {
+  width: 100%; min-height: 44px; padding: 0 10px;
+  border: 1px solid #7a5a2c; border-radius: 10px;
+  background: #0f0b08; color: #ffe7b0;
+  font: 500 16px/1 var(--mono); /* 16px stops iPhone zooming in */
+}
+.linkbox button {
+  justify-self: end; min-height: 44px; padding: 0 18px;
+  border: 0; border-radius: 12px;
+  background: var(--lcd-text); color: var(--desk);
+  font: 700 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+}

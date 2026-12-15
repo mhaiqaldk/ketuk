@@ -125,17 +125,46 @@ $("#clear").addEventListener("click", () => {
 
 $("#share").addEventListener("click", async () => {
   const url = location.href;
-  try {
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      await navigator.share({ title: "My Ketuk loop", text: "Tap play on my loop:", url });
+  // 1. The phone's share sheet (needs https and a real browser).
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try {
+      await navigator.share({ title: "My Ketuk loop", url });
       return;
+    } catch (err) {
+      if (err?.name === "AbortError") return; // they closed the sheet: fine
     }
-    await navigator.clipboard.writeText(url);
-    toast("Link copied. Anyone who opens it hears this loop.");
-  } catch (err) {
-    if (err?.name !== "AbortError") toast("Couldn't share. Copy the address bar instead.");
   }
+  // 2. Copy the link; 3. if even that is blocked, show it to copy by hand.
+  if (await copyText(url)) toast("Link copied. Anyone who opens it hears this loop.");
+  else showLink(url);
 });
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Older way that still works on plain http and in apps' built-in browsers.
+    const box = document.createElement("textarea");
+    box.value = text;
+    box.readOnly = true;
+    box.style.cssText = "position:fixed;top:0;opacity:0";
+    document.body.append(box);
+    box.select();
+    box.setSelectionRange(0, text.length);
+    const ok = document.execCommand?.("copy") ?? false;
+    box.remove();
+    return ok;
+  }
+}
+
+function showLink(url) {
+  const box = $("#linkbox");
+  box.querySelector("input").value = url;
+  box.hidden = false;
+  box.querySelector("input").select();
+}
+$("#linkbox button").addEventListener("click", () => ($("#linkbox").hidden = true));
 
 // Someone pastes a different loop link into this tab.
 addEventListener("hashchange", () => {

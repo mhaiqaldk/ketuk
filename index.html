@@ -59,6 +59,11 @@
   </main>
 
   <p class="foot">Rules from my thesis, <a href="https://adaptive-midi-home.vercel.app">Adaptive MIDI</a>. Sound only starts after your first tap. On iPhone, turn off silent mode if you hear nothing.</p>
+  <div class="linkbox" id="linkbox" hidden>
+    <label for="linkbox-url">This browser blocked copying. Press and hold (or select) the link to copy it:</label>
+    <input id="linkbox-url" type="text" readonly />
+    <button type="button">Done</button>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="src/main.js"></script>
