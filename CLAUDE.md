@@ -2,6 +2,8 @@
 
 A tiny groovebox toy for the portfolio's Play section. Tap pads on a 16-step grid to build a loop, pick a mood (Calm / Focus / Energetic, from the Adaptive MIDI thesis presets), and share the loop as a link. Plain HTML/CSS/JS with no build step and no backend.
 
+- **Live:** https://ketuk-brown.vercel.app (Vercel project `ketuk` in taibaik's projects). **Repo:** github.com/mhaiqaldk/ketuk (public). Pushing `main` redeploys automatically.
+
 ## Files
 - `index.html`, `styles.css`: the page. The look is "rubber pads on a desk" (see `DESIGN.md`; build from its tokens).
 - `src/pattern.js`: pure logic (rows, moods, chords, `encode`/`decode` for the link, rule-based `surprise`). No browser APIs, so Node can test it.
