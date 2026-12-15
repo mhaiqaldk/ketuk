@@ -9,6 +9,10 @@ const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
 export function createEngine({ getState, onStep }) {
   let ctx, master, noise, timer;
+  // Where new sounds go: the current loop's own bus while playing, `master` for previews.
+  // Stop fades and unplugs the loop bus, which silences notes already booked ahead
+  // (like the chord that lasts a whole bar), so Stop is instant and Play never overlaps.
+  let out, bus;
   let nextTime = 0;
   let step = 0;
   let bar = 0;
@@ -33,7 +37,7 @@ export function createEngine({ getState, onStep }) {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(peak, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
-    g.connect(master);
+    g.connect(out);
     return g;
   }
 
@@ -91,7 +95,7 @@ export function createEngine({ getState, onStep }) {
     g.gain.exponentialRampToValueAtTime(0.06, t + 0.25);
     g.gain.setValueAtTime(0.06, t + barLen - 0.2);
     g.gain.exponentialRampToValueAtTime(0.0001, t + barLen);
-    f.connect(g).connect(master);
+    f.connect(g).connect(out);
     for (const n of c.notes) {
       for (const detune of [-6, 6]) {
         const o = ctx.createOscillator();
@@ -111,6 +115,7 @@ export function createEngine({ getState, onStep }) {
   }
 
   function scheduleStep(s, t) {
+    out = bus;
     const { grid, bpm, mood } = getState();
     master.gain.setValueAtTime((MOODS[mood] ?? MOODS.focus).volume, t);
     const stepLen = 60 / bpm / 4;
@@ -158,6 +163,8 @@ export function createEngine({ getState, onStep }) {
     async start() {
       await this.unlock();
       if (timer) return;
+      bus = ctx.createGain();
+      bus.connect(master);
       step = 0;
       bar = 0;
       nextTime = ctx.currentTime + 0.06;
@@ -167,10 +174,19 @@ export function createEngine({ getState, onStep }) {
     stop() {
       clearInterval(timer);
       timer = null;
+      if (!bus) return;
+      const old = bus;
+      bus = null;
+      const now = ctx.currentTime;
+      old.gain.cancelScheduledValues(now);
+      old.gain.setValueAtTime(old.gain.value, now);
+      old.gain.linearRampToValueAtTime(0, now + 0.03); // a 30 ms fade, so it doesn't click
+      setTimeout(() => old.disconnect(), 100);
     },
     /** Short preview when a pad is switched on while stopped. */
     preview(rowIndex) {
       if (!ctx || ctx.state !== "running") return;
+      out = master;
       const t = ctx.currentTime + 0.01;
       const kind = ROWS[rowIndex].kind;
       if (kind === "kick") kick(t);
