@@ -14,11 +14,12 @@
 
 ## Type
 - Wordmark: Unbounded 800, tight letter-spacing
-- Labels, display, buttons: Chivo Mono 500/700, uppercase, small (11–13px), letter-spacing .08em
-- Body copy (the one-line intro): Chivo 400, 15px
+- Labels, display, buttons: Chivo Mono 500/700, uppercase, letter-spacing .02–.08em. Printed-label sizes: row labels, mood and tempo 12px; buttons 13px; toast and link box 14px; display 15–16px
+- Body copy: Chivo 400. Intro 16px (17px desktop), footer 15px. Phone rule: body text 16–17px
 
 ## Spacing and shape
-- 4px unit; pad gap 3px on phones (6px desktop), device padding 8px phones (28px desktop); phone pads ≈39×36px
+- 4px unit; pad gap 3px on phones (6px desktop), device padding 8px phones (28px desktop); phone pads square (≈39×39px at 375px, 42px pitch with the gap; 8 columns cap the width)
+- Safe areas: page padding, sticky controls, toast and link box use `env(safe-area-inset-*)`
 - Radius: device 28px, pads 9px, buttons 12px, display 10px
 - Depth: device has a long soft drop shadow + top highlight; pads have an inset bevel; lit pads glow (box-shadow in their colour); buttons press down 2px
 
