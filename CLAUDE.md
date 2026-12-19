@@ -35,4 +35,6 @@ Report what was and wasn't checked.
 8. After deploying, open the live site on a phone.
 
 ## Security
+`vercel.json` sends the security headers, including a strict Content-Security-Policy. A new outside script, font or API must be added there or the browser blocks it.
+
 No API keys, database, logins or server. Nothing secret exists, so nothing can leak to the browser. The only outside input is the share link: `decode()` accepts only the strict `v1-` pattern, and the page writes text with `textContent`, never `innerHTML`. If a paid API or key is ever added, run the `security-check` skill first.

@@ -9,6 +9,7 @@
 - Pad on (one colour per row): kick red `#e5412f`, snare amber `#f2a531`, hat cyan `#46bfd2`, melody ivory `#ffe7b0`
 - Display: background `#17120d`, text amber `#ffb547`, dim `#7a5a2c`
 - Text on body: `#2a2622`, muted `#4d4740` (8.9:1 and 5.5:1 on `#cfc7ba`)
+- Focus ring: 3px, hat cyan on dark areas; ink `#2a2622` on the grey controls (cyan is only 1.3:1 there)
 - Main button (Play): kick red `#e5412f` (lighter top) with text `#0d0b0a` (4.8:1); the only red button on screen
 - Kick row label uses `#ff6a55` (the pad red is only 3.6:1 on the dark tray)
 

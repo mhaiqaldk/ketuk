@@ -89,22 +89,35 @@ if (navigator.audioSession) navigator.audioSession.type = "playback";
 let starting = false; // the first Play waits a moment for audio to wake up; ignore taps until then
 playBtn.addEventListener("click", async () => {
   if (starting) return;
-  if (engine.playing) {
-    engine.stop();
-    pending.length = 0;
-    showStep(-1);
-    $("#lcd-chord").textContent = "C"; // the next Play starts from the first chord
-  } else {
-    starting = true;
-    try {
-      await engine.start();
-    } finally {
-      starting = false;
-    }
+  if (engine.playing) return stopLoop();
+  starting = true;
+  try {
+    await engine.start();
+  } finally {
+    starting = false;
   }
+  renderPlay();
+});
+
+function stopLoop() {
+  engine.stop();
+  pending.length = 0;
+  showStep(-1);
+  $("#lcd-chord").textContent = "C"; // the next Play starts from the first chord
+  renderPlay();
+}
+
+function renderPlay() {
   playBtn.classList.toggle("on", engine.playing);
   playBtn.setAttribute("aria-pressed", engine.playing);
   playBtn.querySelector(".txt").textContent = engine.playing ? "Stop" : "Play";
+}
+
+// Back from another app: wake the sound. If the phone refuses, show Play so one tap restarts it.
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || !engine.playing) return;
+  const awake = await engine.unlock();
+  if (!awake && !document.hidden && engine.playing) stopLoop();
 });
 
 document.querySelectorAll("[data-mood]").forEach((b) =>

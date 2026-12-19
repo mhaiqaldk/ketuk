@@ -40,6 +40,7 @@ body {
 }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--hat); outline-offset: 2px; }
+.controls :focus-visible { outline-color: var(--ink); } /* cyan is too faint on the grey body */
 
 /* ---- The device ---- */
 .device {

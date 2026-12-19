@@ -4,6 +4,8 @@ import { ROWS, STEPS, CHORDS, MOODS, MIN_BPM, melodyNote } from "./pattern.js";
 
 const LOOKAHEAD_MS = 25; // how often the scheduler wakes up
 const AHEAD_S = 0.1; // how far ahead it books notes
+const HOLD_S = 0.4; // if the scheduler goes quiet this long, the loop fades itself out
+const WAKE_MS = 2000; // give up waiting for a phone that won't wake its audio
 
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 
@@ -148,7 +150,22 @@ export function createEngine({ getState, onStep }) {
     onStep?.(s, t, CHORDS[bar % CHORDS.length].name);
   }
 
+  // iPhone freezes this scheduler when you switch apps but keeps the audio running, which
+  // left the last chord droning. So every tick books a fade-out a moment ahead, and the next
+  // tick cancels it. If the ticks stop, the fade happens; when they return, so does the sound.
+  function keepAlive() {
+    const now = ctx.currentTime;
+    const g = bus.gain;
+    const level = g.value;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(level, now);
+    g.linearRampToValueAtTime(1, now + 0.02);
+    g.setValueAtTime(1, now + HOLD_S);
+    g.linearRampToValueAtTime(0, now + HOLD_S + 0.2);
+  }
+
   function tick() {
+    keepAlive();
     // If the page stalled (phone busy or in the background), skip the steps whose time
     // has passed instead of playing them all at once.
     while (nextTime < ctx.currentTime - 0.02) advance();
@@ -172,14 +189,17 @@ export function createEngine({ getState, onStep }) {
     get playing() {
       return Boolean(timer);
     },
-    /** Call from inside a tap handler. */
+    /** Wake the audio; true if it is running. The first call must come from a tap. */
     async unlock() {
       if (!ctx) setup();
-      if (ctx.state !== "running") await ctx.resume();
+      if (ctx.state !== "running") {
+        // After a call or app switch, resume() can fail or never answer, so don't wait forever.
+        await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, WAKE_MS))]);
+      }
+      return ctx.state === "running";
     },
     async start() {
-      await this.unlock();
-      if (timer) return;
+      if (!(await this.unlock()) || timer) return;
       bus = ctx.createGain();
       bus.connect(master);
       lastChord = null;
